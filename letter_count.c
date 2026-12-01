@@ -30,7 +30,8 @@ void count_letters_threaded(int *counts, char *letters, int num_chars, int num_t
     tally_arg args[num_threads];
 
 
-    pthread_mutex
+    pthread_mutex_t lock;
+    pthread_mutex_init(&lock, NULL);
     // Each thread gets num_chars / num_threads letters, and the first
     // num_chars % num_threads threads get one extra
     int part_size = num_chars / num_threads;
@@ -42,7 +43,7 @@ void count_letters_threaded(int *counts, char *letters, int num_chars, int num_t
         args[i].letters = letters;
         args[i].start = start;
         args[i].end = end;
-        args[i].lock = NULL;
+        args[i].lock = &lock;
         pthread_create(&threads[i], NULL, threaded_tally, &args[i]);
         start = end;
     }
@@ -50,6 +51,7 @@ void count_letters_threaded(int *counts, char *letters, int num_chars, int num_t
     for (int i = 0; i < num_threads; i++) {
         pthread_join(threads[i], NULL);
     }
+    pthread_mutex_destroy(&lock);
 }
 
 /*
